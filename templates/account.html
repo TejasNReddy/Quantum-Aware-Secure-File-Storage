@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h3>My Account</h3>
+
+    <div style="display: flex; gap: 30px; align-items: flex-start;">
+        <div
+            style="font-size: 5em; background: #eee; border-radius: 50%; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center;">
+            👤
+        </div>
+
+        <div style="flex: 1;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #888; font-size: 0.9em; margin-bottom: 5px;">Username</label>
+                <div style="font-size: 1.2em; font-weight: 500;">{{ user[1] }}</div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #888; font-size: 0.9em; margin-bottom: 5px;">Email</label>
+                <div>{{ user[2] }}</div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: #888; font-size: 0.9em; margin-bottom: 5px;">Phone</label>
+                <div>{{ user[3] }}</div>
+            </div>
+
+            <div style="display: flex; gap: 20px;">
+                <div>
+                    <label style="display: block; color: #888; font-size: 0.9em; margin-bottom: 5px;">Gender</label>
+                    <div>{{ user[5] }}</div>
+                </div>
+                <div>
+                    <label style="display: block; color: #888; font-size: 0.9em; margin-bottom: 5px;">Date of
+                        Birth</label>
+                    <div>{{ user[6] }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

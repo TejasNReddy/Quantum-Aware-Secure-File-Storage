@@ -1,0 +1,39 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="DFD Level 0">
+    <mxGraphModel dx="1000" dy="600" grid="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="user" value="User"
+          style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;"
+          vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="120" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="system" value="Quantum File Cryptography System"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;"
+          vertex="1" parent="1">
+          <mxGeometry x="260" y="160" width="280" height="140" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="db" value="Metadata DB"
+          style="shape=cylinder;whiteSpace=wrap;html=1;fillColor=#fff2cc;"
+          vertex="1" parent="1">
+          <mxGeometry x="620" y="120" width="140" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="storage" value="Encrypted Storage"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;"
+          vertex="1" parent="1">
+          <mxGeometry x="620" y="260" width="160" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="endArrow=block;" edge="1" parent="1" source="user" target="system"/>
+        <mxCell id="e2" style="endArrow=block;" edge="1" parent="1" source="system" target="db"/>
+        <mxCell id="e3" style="endArrow=block;" edge="1" parent="1" source="system" target="storage"/>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

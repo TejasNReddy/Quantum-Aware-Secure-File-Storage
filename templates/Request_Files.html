@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/Request_Files.css') }}">
+
+<div class="request-files-container">
+    <div class="upload-card">
+        <h2>Secure File Request</h2>
+        <p>Upload files or folders for quantum-aware encryption</p>
+
+        <form method="POST" action="/request-files">
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; text-align:left; margin-bottom: 5px; color:#333;">Target Username</label>
+                <input type="text" name="target_user" required placeholder="User to request from"
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; text-align:left; margin-bottom: 5px; color:#333;">Description</label>
+                <textarea name="description" required placeholder="What file do you need?" rows="3"
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family:inherit;"></textarea>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display:block; text-align:left; margin-bottom: 5px; color:#333;">File Size Limit
+                    (MB)</label>
+                <input type="number" name="file_limit_mb" value="10" min="1" max="100"
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc;">
+            </div>
+
+            <button type="submit" class="submit-btn">Send Request</button>
+        </form>
+    </div>
+
+    <!-- Incoming File Requests -->
+    {% if incoming_requests %}
+    <div style="margin-top: 40px; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <h3 style="color: #431B12; margin-bottom: 15px; font-weight: 600;">Incoming File Requests</h3>
+        <div
+            style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(212,175,55,0.1); overflow: hidden; border: 1px solid #f5e6d3;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: linear-gradient(135deg, #f5e6d3 0%, #faf6f0 100%);">
+                    <tr>
+                        <th style="padding: 15px; text-align: left; color: #431B12; font-weight: 600;">From</th>
+                        <th style="padding: 15px; text-align: left; color: #431B12; font-weight: 600;">Message</th>
+                        <th style="padding: 15px; text-align: left; color: #431B12; font-weight: 600;">Limit</th>
+                        <th style="padding: 15px; text-align: left; color: #431B12; font-weight: 600;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in incoming_requests %}
+                    <tr style="border-bottom: 1px solid #f5e6d3;">
+                        <td style="padding: 15px; color: #431B12; font-weight: 500;">{{ req[1] }}</td>
+                        <td style="padding: 15px; color: #5a3825;">{{ req[2] }}</td>
+                        <td style="padding: 15px; color: #5a3825; font-weight: 500;">{{ req[3] }} MB</td>
+                        <td style="padding: 15px;">
+                            <form action="/request/fulfill/{{ req[0] }}" method="post" enctype="multipart/form-data"
+                                id="fulfill-form-{{ req[0] }}" style="display: flex; align-items: center; gap: 10px;">
+                                <input type="file" name="file" required id="file-input-{{ req[0] }}"
+                                    style="display: none;" onchange="updateFileName('{{ req[0] }}')">
+                                <label for="file-input-{{ req[0] }}" class="action-btn"
+                                    style="padding: 8px 16px; font-size: 0.85rem; cursor: pointer; margin: 0; background: #f5e6d3; color: #431B12; border: 1px solid #D4AF37; font-weight: 500;">
+                                    📎 Choose File
+                                </label>
+                                <span id="file-name-{{ req[0] }}"
+                                    style="font-size: 0.85rem; color: #5a3825; flex: 1; min-width: 100px;">No file
+                                    chosen</span>
+                                <button type="submit" class="action-btn"
+                                    style="padding: 8px 16px; font-size: 0.85rem; background: #D4AF37; border: none; color: white;">Upload</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if sent_requests %}
+    <div style="margin-top: 40px; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <h3 style="color: #444; margin-bottom: 15px;">Your Sent Requests</h3>
+        <div style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead style="background: #f8f9fa;">
+                    <tr>
+                        <th style="padding: 15px; text-align: left; color: #666; font-weight: 500;">To</th>
+                        <th style="padding: 15px; text-align: left; color: #666; font-weight: 500;">Description</th>
+                        <th style="padding: 15px; text-align: left; color: #666; font-weight: 500;">File</th>
+                        <th style="padding: 15px; text-align: left; color: #666; font-weight: 500;">Status</th>
+                        <th style="padding: 15px; text-align: left; color: #666; font-weight: 500;">Date</th>
+                        <th style="padding: 15px; text-align: left; color: #666; font-weight: 500;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in sent_requests %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 15px; color: #333;">{{ req[1] }}</td>
+                        <td style="padding: 15px; color: #555;">{{ req[2] }}</td>
+                        <td style="padding: 15px; color: #555;">
+                            {% if req[5] %}
+                            {{ req[5][:-4] if req[5].endswith('.enc') else req[5] }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td style="padding: 15px;">
+                            <span class="status-badge {{ 'fulfilled' if req[3] == 'FULFILLED' else 'pending' }}">
+                                {{ req[3] }}
+                            </span>
+                        </td>
+                        <td style="padding: 15px; color: #888; font-size: 0.9em;">{{ req[4] }}</td>
+                        <td style="padding: 15px;">
+                            {% if req[5] %}
+                            <div style="display: flex; gap: 5px;">
+                                <a href="/download/{{ req[5] }}" class="action-btn">Download</a>
+                                {% set ext = req[5][:-4].split('.')[-1].lower() if req[5].endswith('.enc') else
+                                req[5].split('.')[-1].lower() %}
+                                {% if ext in ['png','jpg','jpeg','gif','webp','txt','pdf'] %}
+                                <a href="/preview/{{ req[5] }}" target="_blank" class="action-btn preview">Open</a>
+                                {% else %}
+                                <button class="action-btn disabled" disabled>Open</button>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <span style="color: #ccc;">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

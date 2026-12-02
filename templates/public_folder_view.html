@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Folder - Quantum File Share</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #431B12;
+        }
+
+        .meta {
+            color: #666;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .file-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-icon {
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #D4AF37;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #bfa546;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.9em;
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-sm:hover {
+            background: #d0d0d0;
+        }
+
+        .download-all {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📂 {{ folder_name }}</h1>
+        <div class="meta">
+            Shared by <strong>{{ owner }}</strong>
+        </div>
+
+        <div class="download-all">
+            <a href="?download=zip" class="btn">Download All (.zip)</a>
+        </div>
+
+        <h3>Contents</h3>
+        {% if folders or files %}
+        <ul class="file-list">
+            {% for f in folders %}
+            <li class="file-item">
+                <div style="display:flex; align-items:center;">
+                    <span class="file-icon">📂</span>
+                    <span>{{ f[1] }}</span>
+                </div>
+                <span style="color:#999; font-size:0.9em;">Subfolder</span>
+            </li>
+            {% endfor %}
+
+            {% for f in files %}
+            <li class="file-item">
+                <div style="display:flex; align-items:center;">
+                    <span class="file-icon">📄</span>
+                    <span>{{ f[0] }}</span>
+                </div>
+                <!-- Individual download not yet implemented for folders via public token re-use easily, unless we add query param or route. 
+                     For now, user can download ZIP. Or we can list size/type. -->
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p style="color:#888; font-style:italic;">This folder is empty.</p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #CDC8B1, #DED7CF);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.signup-container {
+    width: 100%;
+    padding: 20px;
+}
+
+.signup-card {
+    max-width: 420px;
+    margin: auto;
+    background: #FFFFFF;
+    backdrop-filter: blur(15px);
+    border-radius: 28px;
+    padding: 30px;
+    color: #4E342E;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+}
+
+.signup-card h2 {
+    text-align: center;
+    font-weight: 600;
+    color: #2B1B12;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+    opacity: 0.8;
+}
+
+.input-group {
+    margin-bottom: 15px;
+}
+
+.input-group label {
+    font-size: 0.85rem;
+    color: #2B1B12;
+    font-weight: 500;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #d6cfc6;
+    outline: none;
+    margin-top: 5px;
+    background: #FFFFFF;
+    color: #4E342E;
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-create {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 30px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #D4AF37, #8D6E63);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-create:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.footer-text {
+    margin-top: 25px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.footer-text a {
+    color: #8D6E63;
+    text-decoration: none;
+}

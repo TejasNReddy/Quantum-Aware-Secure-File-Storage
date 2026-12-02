@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Chen ER Diagram">
+    <mxGraphModel dx="1200" dy="900" grid="1">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ENTITY: USER -->
+        <mxCell id="user" value="USER"
+          style="shape=rectangle;whiteSpace=wrap;html=1;strokeColor=#2e7d32;fontColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- USER ATTRIBUTES -->
+        <mxCell value="user_id (PK)" style="ellipse;strokeColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="10" y="20" width="120" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell value="username" style="ellipse;strokeColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="10" y="80" width="120" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell value="email" style="ellipse;strokeColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="10" y="140" width="120" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ENTITY: FILE -->
+        <mxCell id="file" value="FILE"
+          style="shape=rectangle;whiteSpace=wrap;html=1;strokeColor=#2e7d32;fontColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="380" y="80" width="120" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- FILE ATTRIBUTES -->
+        <mxCell value="file_id (PK)" style="ellipse;strokeColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="360" y="20" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell value="file_name" style="ellipse;strokeColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="520" y="80" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell value="file_size" style="ellipse;strokeColor=#2e7d32;" vertex="1" parent="1">
+          <mxGeometry x="360" y="150" width="140" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- RELATIONSHIP: UPLOADS -->
+        <mxCell value="UPLOADS"
+          style="shape=rhombus;strokeColor=#2e7d32;fontColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="230" y="90" width="100" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ENTITY: KEY_INFO -->
+        <mxCell value="KEY_INFO"
+          style="shape=rectangle;strokeColor=#2e7d32;fontColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="680" y="80" width="140" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- KEY RELATION -->
+        <mxCell value="HAS_KEYS"
+          style="shape=rhombus;strokeColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="550" y="90" width="100" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- ENTITY: ACCESS_LOG -->
+        <mxCell value="ACCESS_LOG"
+          style="shape=rectangle;strokeColor=#2e7d32;fontColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="380" y="320" width="160" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- RELATIONSHIP: LOGGED -->
+        <mxCell value="GENERATES_LOG"
+          style="shape=rhombus;strokeColor=#2e7d32;"
+          vertex="1" parent="1">
+          <mxGeometry x="230" y="300" width="130" height="60" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

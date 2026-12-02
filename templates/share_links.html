@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h3>File Share Management</h3>
+    <p class="hint">
+        Generate public share links or manage existing user/group permissions for your files.
+    </p>
+
+    {% if shares %}
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>File Name</th>
+                    <th>Access Control</th>
+                    <th>Public Links</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in shares %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 150px;">
+                            <span style="font-size: 1.2em;">
+                                {{ '📂' if s.type == 'folder' else '📄' }}
+                            </span>
+                            <span style="font-weight: 500; color: #333; word-break: break-all;">{{ s.name }}</span>
+                            {% if s.type == 'folder' %}
+                            <span
+                                style="font-size: 0.8em; color: #888; border: 1px solid #ddd; padding: 1px 4px; border-radius: 4px; white-space: nowrap;">Folder</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px; min-width: 100px;">
+                            {% if s.permissions %}
+                            {% for p in s.permissions %}
+                            <span class="permission-badge {{ p.type }}"
+                                style="background: #e3f2fd; color: #1976d2; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; border: 1px solid #bbdefb; white-space: nowrap;">
+                                {{ '👤' if p.type == 'user' else '👥' }} {{ p.name }}
+                            </span>
+                            {% endfor %}
+                            {% else %}
+                            <span style="color: #999; font-size: 0.85em;">Private</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td id="links-container-{{ s.id }}">
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            {% if s.public_tokens %}
+                            {% for token in s.public_tokens %}
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <input type="text" readonly value="{{ request.host_url }}s/{{ token }}"
+                                    style="font-size: 0.85em; padding: 0 10px; margin: 0; height: 36px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 6px; flex: 1; min-width: 130px; max-width: 200px; background: #fafafa; color: #555; outline: none;">
+                                <button onclick="copyToClipboard('{{ token }}')"
+                                    style="padding: 0 12px; margin: 0; height: 36px; box-sizing: border-box; font-size: 0.85em; cursor: pointer; border-radius: 6px; border: 1px solid #ccc; background: #fff; color: #333; white-space: nowrap; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">Copy</button>
+                                <button onclick="revokeLink('{{ token }}', '{{ s.id }}')"
+                                    style="padding: 0 10px; margin: 0; height: 36px; box-sizing: border-box; font-size: 1.1em; line-height: 1; cursor: pointer; color: #d32f2f; background: #fff; border: 1px solid #ffcdd2; border-radius: 6px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0,0,0,0.05);"
+                                    title="Revoke access">&times;</button>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div>
+                                <!-- Pass ID and Type -->
+                                <button onclick="createLink('{{ s.id }}', '{{ s.type }}')" class="action-btn"
+                                    style="padding: 8px 14px; font-size: 0.85em; background: #D4AF37; color: white; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap; font-weight: 500; box-shadow: 0 2px 4px rgba(212,175,55,0.2);">
+                                    Generate Public Link
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <button onclick="openManageModal('{{ s.id }}', '{{ s.type }}')"
+                            style="padding: 6px 12px; font-size: 0.85em; background: #431B12; color: white; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap;">
+                            Manage Specific Access
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p
+        style="color: #666; margin-top: 20px; text-align: center; padding: 40px; background: #fafafa; border-radius: 12px; border: 1px dashed #ddd;">
+        You haven't uploaded any files yet. <a href="/upload-files" style="color: #D4AF37;">Go to Upload Center</a>
+    </p>
+    {% endif %}
+
+</section>
+
+<!-- Manage Access Modal -->
+<div id="manageModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="width: 500px; max-width: 90%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3>Direct Permissions</h3>
+            <button onclick="closeManageModal()"
+                style="border:none; background:none; font-size: 24px; cursor:pointer;">&times;</button>
+        </div>
+
+        <!-- Add Share Section -->
+        <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500;">Share with User</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="shareUsernameInput" placeholder="Enter username"
+                    style="flex: 1; min-width: 200px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <select id="shareRoleSelect"
+                    style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; background:white;">
+                    <option value="viewer">Viewer</option>
+                    <option value="commenter">Commenter</option>
+                    <option value="editor">Editor</option>
+                </select>
+                <button id="shareParamsBtn"
+                    style="padding: 8px 16px; background: #D4AF37; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Share
+                </button>
+            </div>
+        </div>
+
+        <div id="permList">
+            <table style="width: 100%;">
+                <tbody id="permTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/share_links.js') }}"></script>
+{% endblock %}

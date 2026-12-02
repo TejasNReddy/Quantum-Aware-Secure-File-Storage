@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card group-card">
+    <h3>Group Management</h3>
+    <p class="hint">
+        Create groups and manage users for secure file sharing.
+    </p>
+
+    <!-- Create Group -->
+    <div style="margin-bottom: 30px; background: rgba(0,0,0,0.02); padding: 20px; border-radius: 8px;">
+        <h4>Create New Group</h4>
+        <form action="/group/create" method="post" class="group-form"
+            style="display: flex; gap: 10px; margin-top: 10px;">
+            <input type="text" name="group_name" placeholder="Group Name" required
+                style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            <button type="submit" class="upload-btn">Create</button>
+        </form>
+    </div>
+
+    <!-- Active Groups -->
+    <h4>Active Groups</h4>
+    {% if groups %}
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 15px;">
+        {% for g in groups %}
+        <div style="border: 1px solid #eee; padding: 15px; border-radius: 8px; background: #fff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h5 style="margin: 0; font-size: 1.1em; color: #333;">{{ g.name }}</h5>
+                <span style="font-size: 0.8em; color: #888;">ID: {{ g.id }}</span>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <p style="margin: 0 0 5px 0; font-size: 0.9em; color: #666;">Members:</p>
+                {% if g.members %}
+                <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                    {% for m in g.members %}
+                    <span
+                        style="background: #e3f2fd; color: #1565c0; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">
+                        {{ m }}
+                    </span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <em style="color:#999; font-size: 0.9em;">No members</em>
+                {% endif %}
+            </div>
+
+            <form action="/group/add" method="post" style="display: flex; gap: 5px; margin-top: 10px;">
+                <input type="hidden" name="group_id" value="{{ g.id }}">
+                <input type="text" name="username" placeholder="Add User..." required
+                    style="flex: 1; padding: 5px; font-size: 0.9em; border: 1px solid #ddd; border-radius: 4px;">
+                <button type="submit" class="upload-btn" style="padding: 5px 10px; font-size: 0.9em;">+</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color: #666; margin-top: 20px;">No groups exist yet.</p>
+    {% endif %}
+
+</section>
+{% endblock %}

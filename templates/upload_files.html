@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}">
+
+<div class="upload-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2>
+            {% if current_folder %}
+            📁 {{ current_folder[1] }}
+            {% else %}
+            Quantum Upload Center
+            {% endif %}
+        </h2>
+        {% if current_folder %}
+        <a href="/upload-files{% if current_folder[2] %}?folder_id={{ current_folder[2] }}{% endif %}"
+            class="upload-btn" style="background: #666; text-decoration: none;">⬅ Back</a>
+        {% endif %}
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="drop-zone" id="dropZone">
+        <span class="drop-zone-icon">📤</span>
+        <p class="drop-zone-text" id="dropZoneText">Drag & Drop files or folders here</p>
+
+        <div class="upload-options">
+            <button class="upload-mode-btn active" onclick="setUploadMode('files', event)">Select Files</button>
+            <button class="upload-mode-btn" onclick="setUploadMode('folder', event)">Select Folder</button>
+        </div>
+
+        <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="folder_id" value="{{ current_folder[0] if current_folder else '' }}">
+            <input type="file" name="file" id="fileInput" multiple style="display: none;">
+            <!-- Separate input for folders to handle the webkitdirectory attribute -->
+            <input type="file" name="file" id="folderInput" webkitdirectory directory multiple style="display: none;">
+
+            <div id="fileList" class="file-list-preview"></div>
+
+            <div class="confirm-upload-section" id="confirmSection">
+                <button type="submit" class="upload-btn" style="width: 200px;">Begin Secure Upload</button>
+            </div>
+        </form>
+    </div>
+
+    <div style="margin-top: 30px; text-align: right;">
+        <button onclick="toggleFolderForm()" class="upload-btn"
+            style="background: transparent; border: 1px solid var(--primary); color: var(--primary);">+ New
+            Folder</button>
+    </div>
+
+    <div id="folderForm"
+        style="display: none; margin-top: 20px; background: white; padding: 20px; border-radius: 12px; border: 1px solid #ddd;">
+        <h3>Create New Folder</h3>
+        <form action="/folder/create" method="post" style="display: flex; gap: 10px; margin-top: 10px;">
+            <input type="hidden" name="parent_id" value="{{ current_folder[0] if current_folder else '' }}">
+            <input type="text" name="name" placeholder="Folder Name" required style="flex: 1; margin-bottom: 0;">
+            <button type="submit" class="upload-btn">Create</button>
+        </form>
+    </div>
+</div>
+
+<!-- ================= FILES & FOLDERS ================= -->
+<section class="card">
+    <h3>Contents</h3>
+
+    {% if files or folders %}
+    <div class="file-grid">
+        <!-- FOLDERS -->
+        {% for folder in folders %}
+        <div class="file-card-item">
+            <div class="card-header">
+                <span class="file-icon">📁</span>
+                <span class="file-name">{{ folder[1] }}</span>
+                <span class="menu-trigger" onclick="toggleMenu(event, 'folder-{{ folder[0] }}')">⋮</span>
+                <div id="folder-{{ folder[0] }}" class="options-menu">
+                    <a href="/download_folder/{{ folder[0] }}" style="padding: 10px; display: block;">⬇️ Download</a>
+                    <button onclick="openShareModal('{{ folder[0] }}', 'folder', '{{ folder[1] }}')"
+                        style="width: 100%; text-align: left; padding: 10px; border: none; background: none; cursor: pointer;">🔗
+                        Share</button>
+                    <form action="/delete_folder/{{ folder[0] }}" method="post" id="del-folder-{{ folder[0] }}">
+                        <button type="button"
+                            style="color: #f44336; width: 100%; text-align: left; padding: 10px; border: none; background: none; cursor: pointer;"
+                            onclick="showConfirm('Delete this folder and all its contents?', () => this.closest('form').submit())">🗑️
+                            Delete</button>
+                    </form>
+                </div>
+            </div>
+            <a href="/upload-files?folder_id={{ folder[0] }}" class="preview-area" style="text-decoration: none;">
+                <span class="placeholder-icon">📁</span>
+            </a>
+            <div class="card-footer">
+                Folder in {% if current_folder %}{{ current_folder[1] }}{% else %}Root{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        {% for f in files %}
+        <div class="file-card-item">
+            <div class="card-header">
+                <span class="file-icon">
+                    {% set ext = f[0].split('.')[-1].lower() %}
+                    {% if ext in ['png','jpg','jpeg','gif','webp'] %}🖼️
+                    {% elif ext == 'pdf' %}📄
+                    {% elif ext == 'txt' %}📝
+                    {% else %}📄{% endif %}
+                </span>
+                <span class="file-name">{{ f[0] }}</span>
+                <span class="menu-trigger" onclick="toggleMenu(event, 'file-{{ f[1] }}')">⋮</span>
+                <div id="file-{{ f[1] }}" class="options-menu">
+                    <a href="/download/{{ f[1] }}">⬇️ Download</a>
+                    {% set ext = f[0].split('.')[-1].lower() %}
+                    {% if ext in ['png','jpg','jpeg','gif','webp','txt','pdf'] %}
+                    <a href="/preview/{{ f[1] }}" target="_blank">👁️ Preview</a>
+                    {% endif %}
+                    <button onclick="openShareModal('{{ f[1] }}', 'file', '{{ f[0] }}')">🔗 Share</button>
+                    <form action="/delete_file/{{ f[1] }}" method="post" id="del-{{ f[1] | replace('.', '_') }}">
+                        <button type="button" style="color: red;"
+                            onclick="showConfirm('Delete this file?', () => this.closest('form').submit())">🗑️
+                            Delete</button>
+                    </form>
+                </div>
+            </div>
+            <div class="preview-area">
+                {% set ext = f[0].split('.')[-1].lower() %}
+                {% if ext in ['png','jpg','jpeg','gif','webp'] %}
+                <img src="/preview/{{ f[1] }}" alt="{{ f[0] }}" loading="lazy"
+                    style="max-width: 100%; max-height: 100%; border-radius: 4px;">
+                {% else %}
+                <span class="placeholder-icon">📄</span>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                File in folder
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>This folder is empty.</p>
+    {% endif %}
+</section>
+
+<!-- Unified Modal used from base.html -->
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload_files.js') }}"></script>
+{% endblock %}
